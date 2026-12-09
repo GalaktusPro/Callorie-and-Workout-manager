@@ -78,9 +78,13 @@ var ICON=drawIcon(256),BIP=null,DESK=null,DS='unavailable';
 (function(){var h=document.head;function ln(rel,href,extra){var l=document.createElement('link');l.rel=rel;l.href=href;if(extra)for(var k in extra)l.setAttribute(k,extra[k]);h.appendChild(l)}
  ln('icon',drawIcon(64),{type:'image/png'});ln('apple-touch-icon',drawIcon(180));
  var m=function(n,c){var e=document.createElement('meta');e.name=n;e.content=c;h.appendChild(e)};m('theme-color','#2f6f4f');m('apple-mobile-web-app-capable','yes');m('mobile-web-app-capable','yes');m('apple-mobile-web-app-title','Калории');
- if(/^https?:$/.test(location.protocol)){try{var man={name:'Калории и тренировки',short_name:'Калории',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^/]*$/,''),display:'standalone',background_color:'#17181a',theme_color:'#2f6f4f',
+ appName(ls('shared_lang')||'ru')})();
+function appName(l){var N={ru:['Калории и тренировки','Калории'],uk:['Калорії та тренування','Калорії'],en:['Calories & Workouts','Calories']}[l]||null;if(!N)N=['Калории и тренировки','Калории'];
+ document.title=N[0];document.documentElement.lang=l;var at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=N[1];
+ if(!/^https?:$/.test(location.protocol))return;
+ try{var base=location.href.split('#')[0],man={name:N[0],short_name:N[1],lang:l,start_url:base,scope:base.replace(/[^/]*$/,''),display:'standalone',background_color:'#17181a',theme_color:'#2f6f4f',
    icons:[{src:drawIcon(192),sizes:'192x192',type:'image/png'},{src:drawIcon(512),sizes:'512x512',type:'image/png',purpose:'any'}]};
-   ln('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man)))}catch(e){}}})();
+  var old=document.querySelector('link[rel="manifest"]');if(old)old.remove();var lk=document.createElement('link');lk.rel='manifest';lk.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));document.head.appendChild(lk)}catch(e){}}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e});
 window.addEventListener('appinstalled',function(){BIP=null;instHide()});
 function instHide(){INSTHIDE=1;frames.forEach(function(f){send2(f,{t:'inst-hide'})})}
@@ -152,7 +156,7 @@ window.addEventListener('message',function(e){
  if(d.t==='install'){openInstall();return}
  if(d.t==='dl'){(async function(){var code='unavailable';try{var c=window.claude&&await window.claude.use('downloads');if(c){code='';await c.save({filename:String(d.name),data:String(d.data)});send2(src,{t:'dl-res',id:d.id,ok:true});return}}catch(x){code=(x&&x.code)||'error'}send2(src,{t:'dl-res',id:d.id,ok:false,code:code})})();return}
  if(d.t==='lang-q'){var sl=ls('shared_lang');if(sl)send2(src,{t:'lang',l:sl});return}
- if(d.t==='lang'){if(!/^(ru|uk|en)$/.test(d.l))return;if(d.init&&ls('shared_lang')){if(ls('shared_lang')!==d.l)send2(src,{t:'lang',l:ls('shared_lang')});return}try{localStorage.setItem('shared_lang',d.l)}catch(x){}send2(other,{t:'lang',l:d.l});return}
+ if(d.t==='lang'){if(!/^(ru|uk|en)$/.test(d.l))return;if(!(d.init&&ls('shared_lang')))appName(d.l);if(d.init&&ls('shared_lang')){if(ls('shared_lang')!==d.l)send2(src,{t:'lang',l:ls('shared_lang')});return}try{localStorage.setItem('shared_lang',d.l)}catch(x){}send2(other,{t:'lang',l:d.l});return}
  if(d.t==='bk-get'){var o={app:'kalorii-trenirovki',v:1,saved:new Date().toISOString(),kalorii_v1:pj(ls('kalorii_v1')),arena1:pj(ls('arena1')),shared_profile:P};src.contentWindow.postMessage({t:'bk',id:d.id,v:JSON.stringify(o)},'*');return}
  if(d.t==='bk-set'){
   var o=pj(String(d.v||'').trim()),k=null,a=null;
